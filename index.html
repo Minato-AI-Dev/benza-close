@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>便座クローズ！｜便器の気分になれるゲーム</title>
+  <meta name="claude:search" content="便器になりきるブラウザのタイミングゲーム。お尻を下ろしてくるおじさんが座る前に、ボタンで便座の蓋を閉める。6種類のおじさん、コンボ、ライフ、称号、ベスト5の記録がある。絵本風のパステル調の部屋が舞台。反射神経ゲーム、ミニゲーム、カジュアルゲーム。">
+  <meta name="description" content="あなたは便器。おじさんのお尻が座る前に便座を閉めろ！ タイミングひとつで勝負が決まる、便器の気分になれるゲーム。">
+  <meta name="theme-color" content="#e8faf3">
+  <link rel="canonical" href="https://minato-ai-dev.github.io/benza-close/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://minato-ai-dev.github.io/benza-close/">
+  <meta property="og:image" content="https://minato-ai-dev.github.io/benza-close/images/ogp.jpg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="504">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:title" content="便座クローズ！｜便器の気分になれるゲーム">
+  <meta property="og:description" content="あなたは便器。おじさんのお尻が座る前に便座を閉めろ！">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚽%3C/text%3E%3C/svg%3E">
+  <link rel="preload" as="image" href="images/cute-room.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="game" id="game">
+
+    <header class="hud" aria-label="スコア情報">
+      <div class="hud-cell">
+        <span class="hud-label">SCORE</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">ROUND</span>
+        <strong id="round">1</strong>
+      </div>
+      <div class="hud-cell">
+        <span class="hud-label">COMBO</span>
+        <strong id="combo">0</strong>
+      </div>
+      <div class="hud-cell hud-lives">
+        <span class="hud-label">ライフ</span>
+        <div class="lives" id="lives"></div>
+      </div>
+    </header>
+
+    <section class="stage-wrap" id="stageWrap" aria-label="ゲーム画面">
+      <svg id="stage" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="絵本風のトイレ部屋。おじさんが便座に向かってお尻を下ろしてくる">
+        <defs>
+          <linearGradient id="porcelain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/>
+            <stop offset="1" stop-color="#d7e3e8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 絵本タッチの部屋背景 -->
+        <image href="images/cute-room.webp" x="0" y="0" width="800" height="480"
+               preserveAspectRatio="xMidYMid slice" aria-hidden="true"/>
+
+        <!-- 判定ゾーン（キャラクターのうしろに表示） -->
+        <g id="zone" style="opacity:0">
+          <rect x="238" y="200" width="304" height="70" fill="#2fae7d" opacity="0.28"/>
+          <rect x="238" y="270" width="304" height="40" fill="#ffb130" opacity="0.5"/>
+          <path d="M 238 200 H 542 M 238 270 H 542" fill="none" stroke="#1f8a61" stroke-width="2.5" stroke-dasharray="9 9"/>
+        </g>
+
+        <!-- 便器 -->
+        <g>
+          <!-- タンク -->
+          <rect x="548" y="212" width="104" height="168" rx="16" fill="url(#porcelain)" stroke="#b3c7cf" stroke-width="3"/>
+          <rect x="540" y="198" width="120" height="26" rx="11" fill="#ffffff" stroke="#b3c7cf" stroke-width="3"/>
+          <circle cx="600" cy="186" r="13" fill="#cfe0e6" stroke="#b3c7cf" stroke-width="3"/>
+          <!-- 台座 -->
+          <rect x="292" y="390" width="236" height="36" rx="14" fill="url(#porcelain)" stroke="#b3c7cf" stroke-width="3"/>
+          <!-- ボウル -->
+          <path d="M 238 324 L 548 324 C 570 326 580 344 574 362 C 566 384 538 394 504 394 L 316 394 C 270 394 242 372 236 348 C 234 338 235 330 238 324 Z"
+                fill="url(#porcelain)" stroke="#b3c7cf" stroke-width="3"/>
+          <!-- 便座（座面） -->
+          <rect x="232" y="310" width="314" height="15" rx="7.5" fill="#ffffff" stroke="#b9ccd3" stroke-width="3"/>
+        </g>
+
+        <!-- 便座の蓋（ヒンジで回転） -->
+        <g id="lid">
+          <rect x="526" y="27" width="18" height="290" rx="9" fill="#fffcf2" stroke="#c6d5da" stroke-width="3"/>
+          <rect x="529" y="36" width="5" height="270" rx="2.5" fill="#ffe3b8" opacity="0.9"/>
+        </g>
+        <circle cx="535" cy="317" r="7" fill="#d2e0e5" stroke="#b3c7cf" stroke-width="3"/>
+
+        <!-- おじさん（横向き）。足は床に固定し、game.js の renderPose() が
+             お尻の高さから、ひざ・上体・腕の位置を毎フレーム計算して描く。
+             服の色は --shirt / --shorts、表情は data-face（work / shock / rest） -->
+        <g id="ojisan" data-face="work" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+          <!-- 奥の脚 -->
+          <g transform="translate(24 -5)">
+            <path d="M 236 404 C 243 418 242 428 236 431 L 160 431 C 151 420 168 408 194 402 Z" fill="#6d5648" class="ln"/>
+            <path class="limb-line" data-part="thigh" stroke-width="59"/>
+            <path class="limb-line" data-part="shin" stroke-width="49"/>
+            <path data-part="thigh" stroke="#eeb08e" stroke-width="52"/>
+            <path data-part="shin" stroke="#eeb08e" stroke-width="42"/>
+          </g>
+          <!-- 手前の脚 -->
+          <path d="M 236 404 C 243 418 242 428 236 431 L 160 431 C 151 420 168 408 194 402 Z" fill="#7d6454" class="ln"/>
+          <path class="limb-line" data-part="thigh" stroke-width="61"/>
+          <path class="limb-line" data-part="shin" stroke-width="51"/>
+          <path data-part="thigh" stroke="#fccba9" stroke-width="54"/>
+          <path data-part="shin" stroke="#fccba9" stroke-width="44"/>
+          <!-- 足首まで下ろしたズボン -->
+          <g class="ln">
+            <path d="M 183 364 C 204 356 246 356 264 364 C 273 372 267 380 271 388 C 276 398 268 408 256 410 C 232 416 200 416 184 410 C 172 404 178 394 174 386 C 171 377 175 368 183 364 Z" fill="#9cc8e6"/>
+            <path d="M 188 376 C 210 384 240 383 260 375 M 184 394 C 208 402 238 401 262 392" fill="none" stroke-width="2.2"/>
+          </g>
+          <!-- 短パンとお尻 -->
+          <path class="limb-line" data-part="shorts" stroke-width="73" stroke-linecap="butt"/>
+          <circle data-part="butt" r="40" fill="#4a3428"/>
+          <circle data-part="butt" r="36.5" fill="var(--shorts)"/>
+          <path data-part="shortsFill" stroke="var(--shorts)" stroke-width="66" stroke-linecap="butt"/>
+          <!-- 上半身（お尻の位置についてくる） -->
+          <g id="torso">
+            <g class="torso-in ln">
+              <path d="M 420 112 L 418 148 L 458 150 L 456 112 Z" fill="#f3b994"/>
+              <path d="M 402 142 C 426 130 464 132 480 148 C 499 178 503 226 497 264 C 460 272 410 272 374 263 C 356 244 359 214 373 194 C 384 176 388 156 402 142 Z" fill="var(--shirt)"/>
+              <path d="M 378 246 C 412 256 456 257 494 250 M 482 176 C 488 196 490 214 489 230" fill="none" stroke-width="2"/>
+              <path d="M 434 42 C 402 40 388 60 388 80 C 380 86 374 92 377 98 C 380 102 385 102 388 101 C 389 122 408 133 432 132 C 462 131 479 112 479 86 C 479 60 462 43 434 42 Z" fill="#fccba9"/>
+              <path d="M 479 84 C 480 62 470 52 458 48 C 462 62 458 74 448 78 L 446 98 C 452 108 454 118 452 128 C 470 122 479 106 479 84 Z" fill="#5a4334"/>
+              <path d="M 440 80 C 430 76 424 86 427 95 C 430 104 440 104 443 97 Z" fill="#fccba9"/>
+              <g class="face-work">
+                <path d="M 397 67 L 414 72 M 396 118 L 409 118" fill="none"/>
+                <circle cx="406" cy="83" r="3.6" fill="#4a3428" stroke="none"/>
+              </g>
+              <g class="face-shock">
+                <path d="M 396 60 C 402 54 410 55 415 60" fill="none"/>
+                <circle cx="405" cy="80" r="10" fill="#ffffff" stroke-width="2.5"/>
+                <circle cx="402" cy="80" r="3" fill="#4a3428" stroke="none"/>
+                <ellipse cx="402" cy="120" rx="7" ry="7" fill="#8c3b34" stroke-width="2.5"/>
+              </g>
+              <path class="face-rest" d="M 398 82 C 402 88 409 88 413 82 M 396 70 C 402 65 409 65 414 69 M 394 116 C 400 121 406 121 410 117" fill="none"/>
+              <path d="M 386 108 C 392 99 408 99 417 109 C 406 113 396 113 386 108 Z" fill="#5a4334"/>
+              <ellipse cx="417" cy="97" rx="7" ry="4.5" fill="#f59d86" stroke="none" opacity=".75"/>
+            </g>
+          </g>
+          <!-- 手前の腕（ももに手をつく） -->
+          <path class="limb-line" data-part="arm" stroke-width="32"/>
+          <circle data-part="hand" r="16.500" fill="#fccba9" class="ln"/>
+          <path data-part="arm" stroke="#fccba9" stroke-width="25"/>
+          <path class="limb-line" data-part="sleeve" stroke-width="45" stroke-linecap="butt"/>
+          <path data-part="sleeveFill" stroke="var(--shirt)" stroke-width="38" stroke-linecap="butt"/>
+        </g>
+        <text class="sigh" x="330" y="128" text-anchor="end" font-size="26" font-weight="900" fill="#5d7a78">ふぅ〜</text>
+
+        <!-- ゾーン名と、お尻の底を示す線（おじさんより手前に表示） -->
+        <g id="zoneLabel" class="zone-label" text-anchor="end" font-size="19" font-weight="900" style="opacity:0">
+          <text x="520" y="242" fill="#1b7a55">グッド</text>
+          <text x="520" y="297" fill="#9a5b00">ジャスト</text>
+        </g>
+        <g id="marker" class="is-off">
+          <path d="M 250 0 H 530" stroke="#e4573d" stroke-width="3" stroke-dasharray="10 7"/>
+          <path d="M 232 -11 L 253 0 L 232 11 Z M 548 -11 L 527 0 L 548 11 Z" fill="#e4573d" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+        </g>
+
+        <!-- 紙ふぶき -->
+        <g id="fx" aria-hidden="true"></g>
+      </svg>
+
+      <!-- 一時停止・サウンド切替 -->
+      <div class="tools">
+        <button class="tool-btn" id="pauseBtn" type="button" aria-label="一時停止" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="#1f3a3a" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg></button>
+        <button class="tool-btn" id="muteBtn" type="button" aria-pressed="false" aria-label="消音"><span id="muteIcon" aria-hidden="true">🔊</span></button>
+      </div>
+
+      <!-- 便器の心の声 -->
+      <p class="inner-voice" id="voice" aria-live="polite">……。</p>
+
+      <!-- 次に来るおじさんの名札 -->
+      <p class="nametag" id="nametag" aria-live="polite" hidden></p>
+
+      <!-- 判定ポップ -->
+      <div class="judge" id="judge" aria-live="assertive">
+        <span id="judgeMain"></span>
+        <span class="judge-sub" id="judgeSub"></span>
+      </div>
+    </section>
+
+    <div class="control-bar">
+      <button class="close-btn" id="closeBtn" type="button" disabled aria-label="便座を閉める">
+        <span class="close-btn-main">パタン！</span>
+        <span class="close-btn-sub">便座を閉める ─ スペース / タップ</span>
+      </button>
+    </div>
+
+    <p class="hint">※ 音が出ます。お尻の接近にご注意ください。</p>
+  </main>
+
+  <!-- タイトル画面 -->
+  <dialog class="panel" id="titleScreen" aria-labelledby="titleHeading">
+    <p class="kicker">あなたは 便器 です</p>
+    <h1 id="titleHeading">便座クローズ！</h1>
+    <p class="lead">おじさんのお尻が座る前に、便座を閉めろ。</p>
+    <ol class="howto">
+      <li><span class="howto-num" aria-hidden="true">1</span><span>おじさんがお尻を下ろしてくる</span></li>
+      <li><span class="howto-num" aria-hidden="true">2</span><span>お尻の底の<b class="is-red">赤い線</b>が<b>緑のゾーン</b>に入ったら…</span></li>
+      <li><span class="howto-num" aria-hidden="true">3</span><span>「パタン！」を押す<span class="nowrap">（スペース / タップ）</span></span></li>
+    </ol>
+    <p class="note">便座に近いほど高得点。10コンボごとにライフが1つ回復。<br>ラウンドが進むと、クセの強いおじさんがやって来る。</p>
+    <button class="btn primary" id="startBtn" type="button" autofocus>ゲームスタート</button>
+    <p class="best-line" id="titleBest" hidden></p>
+  </dialog>
+
+  <!-- 一時停止 -->
+  <dialog class="panel" id="pauseScreen" aria-labelledby="pauseHeading">
+    <h1 id="pauseHeading">ひとやすみ中</h1>
+    <p class="lead">再開すると、おじさんは立ち上がってやり直します。</p>
+    <div class="btn-row">
+      <button class="btn primary" id="resumeBtn" type="button" autofocus>つづける</button>
+      <button class="btn ghost" id="quitBtn" type="button">タイトルへ</button>
+    </div>
+  </dialog>
+
+  <!-- ゲームオーバー画面 -->
+  <dialog class="panel" id="overScreen" aria-labelledby="overHeading">
+    <p class="kicker">GAME OVER</p>
+    <h1 id="overHeading">座られつくした…。</h1>
+    <p class="over-msg" id="overMsg"></p>
+    <p class="rank"><span>称号</span><strong id="rankName"></strong></p>
+    <dl class="result">
+      <div><dt>スコア</dt><dd id="finalScore">0</dd></div>
+      <div><dt>最大コンボ</dt><dd id="finalCombo">0</dd></div>
+      <div><dt>ジャスト以上</dt><dd id="finalJust">0</dd></div>
+    </dl>
+    <h2 class="ranking-title">この端末のベスト5</h2>
+    <ol class="ranking" id="ranking"></ol>
+    <div class="btn-row">
+      <button class="btn primary" id="retryBtn" type="button" autofocus>もう一回、便器になる</button>
+      <button class="btn ghost" id="shareBtn" type="button">結果をシェア</button>
+    </div>
+  </dialog>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
